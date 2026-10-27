@@ -1,25 +1,24 @@
 'use strict';
 const { Model } = require('sequelize');
 
-// tabla intermedia de la relación Many-to-Many entre User y Place_Product
-// un usuario puede dar "like" a muchos lugares/productos, y cada lugar puede tener likes de muchos usuarios
+// tabla intermedia de favoritos: qué usuario marcó qué lugar/producto
 module.exports = (sequelize, DataTypes) => {
   class UserLike extends Model {
-
-    // asociaciones directas para poder consultar desde este modelo si se necesita
     static associate(models) {
-      UserLike.belongsTo(models.User, { foreignKey: 'userId' });
-      UserLike.belongsTo(models.Place_Product, { foreignKey: 'placeProductId' });
+      UserLike.belongsTo(models.User, { foreignKey: 'userId', onDelete: 'CASCADE' });
+      UserLike.belongsTo(models.Place_Product, { foreignKey: 'placeProductId', onDelete: 'CASCADE' });
     }
   }
 
   UserLike.init({
-    userId:         { type: DataTypes.INTEGER, allowNull: false }, // FK hacia Users
-    placeProductId: { type: DataTypes.INTEGER, allowNull: false }  // FK hacia Place_Products
+    id:             { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+    userId:         { type: DataTypes.INTEGER, allowNull: false },
+    placeProductId: { type: DataTypes.INTEGER, allowNull: false }
   }, {
     sequelize,
     modelName: 'UserLike',
-    tableName: 'UserLikes' // nombre explícito para que Sequelize no lo pluralice mal
+    tableName: 'UserLikes',
+    indexes: [{ unique: true, fields: ['userId', 'placeProductId'] }]
   });
 
   return UserLike;

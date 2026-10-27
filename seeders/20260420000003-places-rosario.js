@@ -1,20 +1,23 @@
 'use strict';
-// lugares reales de Rosario, Santa Fe — imágenes Unsplash a 1600px, coordenadas reales
+// lugares reales de Rosario, Santa Fe, con coordenadas para el mapa
+// el rating arranca vacío: se calcula a partir de las recomendaciones de los usuarios
+const PLACE_NAMES = [
+  'Monumento a la Bandera', 'Costanera Central Rosario', 'Bar El Cairo', 'Mercado del Patio',
+  'Parque Independencia', 'Museo Castagnino', 'Puerto Norte — Distrito Portuario', 'La Estancia Parrilla',
+  'Hotel Pullman Rosario', 'Café de la Ópera', 'Teatro El Círculo', 'Complejo Astronómico Municipal'
+];
+
 module.exports = {
   async up(queryInterface) {
     const now = new Date();
 
-    // limpia los lugares genéricos del seeder anterior antes de insertar los de Rosario
-    await queryInterface.bulkDelete('Place_Products', null, {});
-
-    await queryInterface.bulkInsert('Place_Products', [
+    const places = [
       {
         name: 'Monumento a la Bandera',
         description: 'Imponente monumento nacional sobre la costanera del río Paraná, en el sitio donde Manuel Belgrano izó la bandera argentina por primera vez. Vista panorámica inigualable.',
         location: 'Av. Belgrano y Buenos Aires, Rosario',
         categoryId: 2,
-        image: 'https://images.unsplash.com/photo-1568379397301-6b3d34ec5868?w=1600&q=90',
-        average_rating: 4.9,
+        image: 'https://upload.wikimedia.org/wikipedia/commons/7/7e/Monumento_a_la_Bandera_18.jpg',
         latitude: -32.9537,
         longitude: -60.6392,
         createdAt: now, updatedAt: now
@@ -25,7 +28,6 @@ module.exports = {
         location: 'Av. Belgrano, Costanera, Rosario',
         categoryId: 4,
         image: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1600&q=90',
-        average_rating: 4.8,
         latitude: -32.9605,
         longitude: -60.6480,
         createdAt: now, updatedAt: now
@@ -36,7 +38,6 @@ module.exports = {
         location: 'Santa Fe 1000, Rosario',
         categoryId: 3,
         image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=1600&q=90',
-        average_rating: 4.7,
         latitude: -32.9476,
         longitude: -60.6335,
         createdAt: now, updatedAt: now
@@ -47,7 +48,6 @@ module.exports = {
         location: 'Pasaje Juramento 1200, Rosario',
         categoryId: 1,
         image: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=90',
-        average_rating: 4.6,
         latitude: -32.9520,
         longitude: -60.6383,
         createdAt: now, updatedAt: now
@@ -57,8 +57,7 @@ module.exports = {
         description: 'El pulmón verde de Rosario: 120 hectáreas con el Museo Histórico Provincial, el estadio Gigante de Arroyito, una laguna y rosaledas centenarias.',
         location: 'Bv. Oroño y Av. Pellegrini, Rosario',
         categoryId: 4,
-        image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4aaae?w=1600&q=90',
-        average_rating: 4.7,
+        image: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?w=1600&q=90',
         latitude: -32.9539,
         longitude: -60.6607,
         createdAt: now, updatedAt: now
@@ -69,7 +68,6 @@ module.exports = {
         location: 'Av. Pellegrini 2202, Rosario',
         categoryId: 2,
         image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=90',
-        average_rating: 4.5,
         latitude: -32.9551,
         longitude: -60.6648,
         createdAt: now, updatedAt: now
@@ -80,7 +78,6 @@ module.exports = {
         location: 'Av. de los Inmigrantes, Puerto Norte, Rosario',
         categoryId: 7,
         image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=90',
-        average_rating: 4.4,
         latitude: -32.9297,
         longitude: -60.6352,
         createdAt: now, updatedAt: now
@@ -91,7 +88,6 @@ module.exports = {
         location: 'San Lorenzo 1050, Rosario',
         categoryId: 1,
         image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600&q=90',
-        average_rating: 4.8,
         latitude: -32.9491,
         longitude: -60.6415,
         createdAt: now, updatedAt: now
@@ -102,7 +98,6 @@ module.exports = {
         location: 'San Luis 1955, Rosario',
         categoryId: 5,
         image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&q=90',
-        average_rating: 4.9,
         latitude: -32.9530,
         longitude: -60.6423,
         createdAt: now, updatedAt: now
@@ -113,7 +108,6 @@ module.exports = {
         location: 'Laprida 1253, Rosario',
         categoryId: 6,
         image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=90',
-        average_rating: 4.6,
         latitude: -32.9517,
         longitude: -60.6368,
         createdAt: now, updatedAt: now
@@ -124,7 +118,6 @@ module.exports = {
         location: 'Laprida 1223, Rosario',
         categoryId: 8,
         image: 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=1600&q=90',
-        average_rating: 4.8,
         latitude: -32.9518,
         longitude: -60.6367,
         createdAt: now, updatedAt: now
@@ -135,15 +128,21 @@ module.exports = {
         location: 'Av. Wheelwright 1100, Rosario',
         categoryId: 2,
         image: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1600&q=90',
-        average_rating: 4.5,
         latitude: -32.9564,
         longitude: -60.6697,
         createdAt: now, updatedAt: now
       }
-    ]);
+    ];
+
+    // solo inserta los lugares que todavía no existen, así se puede correr más de una vez
+    const [existing] = await queryInterface.sequelize.query('SELECT name FROM Place_Products');
+    const existingNames = new Set(existing.map((p) => p.name));
+    const missing = places.filter((p) => !existingNames.has(p.name));
+    if (missing.length) await queryInterface.bulkInsert('Place_Products', missing);
   },
 
-  async down(queryInterface) {
-    await queryInterface.bulkDelete('Place_Products', null, {});
+  async down(queryInterface, Sequelize) {
+    // borra solo los lugares que agregó este seeder
+    await queryInterface.bulkDelete('Place_Products', { name: { [Sequelize.Op.in]: PLACE_NAMES } });
   }
 };

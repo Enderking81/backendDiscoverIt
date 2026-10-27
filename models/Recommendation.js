@@ -1,31 +1,26 @@
 'use strict';
 const { Model } = require('sequelize');
 
-// una recomendación es cuando un usuario recomienda un lugar/producto con puntaje y descripción
+// un usuario recomienda un lugar/producto con un puntaje (1 a 5) y una opinión
 module.exports = (sequelize, DataTypes) => {
   class Recommendation extends Model {
-
-    // asociaciones: la recomendación pertenece a un usuario y a un lugar/producto
     static associate(models) {
-      Recommendation.belongsTo(models.Place_Product, {
-        foreignKey: 'idPlaceProduct',
-        targetKey: 'id'
-      });
-      Recommendation.belongsTo(models.User, {
-        foreignKey: 'idUser',
-        targetKey: 'id'
-      });
+      // onDelete igual que en las migraciones: si se borra el lugar o el usuario, se borran sus recomendaciones
+      Recommendation.belongsTo(models.Place_Product, { foreignKey: 'idPlaceProduct', onDelete: 'CASCADE' });
+      Recommendation.belongsTo(models.User, { foreignKey: 'idUser', onDelete: 'CASCADE' });
     }
   }
 
   Recommendation.init({
-    idUser:         DataTypes.INTEGER, // quién recomienda
-    idPlaceProduct: DataTypes.INTEGER, // qué se recomienda
-    points:         DataTypes.INTEGER, // puntaje numérico (ej: 1 a 5)
-    description:    DataTypes.TEXT     // texto libre con la opinión del usuario
+    idUser:         { type: DataTypes.INTEGER, allowNull: false },
+    idPlaceProduct: { type: DataTypes.INTEGER, allowNull: false },
+    points:         { type: DataTypes.INTEGER, allowNull: false, validate: { min: 1, max: 5 } },
+    description:    DataTypes.TEXT
   }, {
     sequelize,
     modelName: 'Recommendation',
+    // un usuario recomienda cada lugar una sola vez
+    indexes: [{ unique: true, fields: ['idUser', 'idPlaceProduct'] }]
   });
 
   return Recommendation;
