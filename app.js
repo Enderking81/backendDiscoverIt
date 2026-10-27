@@ -1,35 +1,33 @@
 'use strict';
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
-const cors    = require('cors');
-const errorHandler = require('./middlewares/errorHandler');
+const cors = require('cors');
+const morgan = require('morgan');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yaml');
+const { corsOrigin, nodeEnv } = require('./config/env');
+const apiRoutes = require('./routes');
+const errorHandler = require('./middlewares/error-handler');
+
+// la app se exporta sin levantar el servidor: bin/www la escucha y los tests la usan directo con supertest
 const app = express();
 
-// habilita CORS para que el frontend Angular (puerto 4200) pueda consumir la API
-app.use(cors({
-  origin: 'http://localhost:4200',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
-
-app.use(express.urlencoded({ extended: true }));
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
+if (nodeEnv !== 'test') app.use(morgan('dev'));
 
-// rutas de la API
-app.use('/auth',            require('./routes/auth'));
-app.use('/places',          require('./routes/places'));
-app.use('/likes',           require('./routes/likes'));
-app.use('/comments',        require('./routes/comments'));
-app.use('/recommendations', require('./routes/recommendations'));
-app.use('/admin',           require('./routes/admin'));
+app.use('/api', apiRoutes);
 
-// 404 para rutas no encontradas
+// documentación interactiva de la API (OpenAPI 3)
+const openApiDoc = YAML.parse(fs.readFileSync(path.join(__dirname, 'docs', 'openapi.yaml'), 'utf8'));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDoc));
+
 app.use((req, res) => {
   res.status(404).json({ error: `Ruta ${req.method} ${req.path} no encontrada` });
 });
 
-// middleware de errores global — debe ir al final, después de todas las rutas
+// middleware de errores global: va al final para capturar lo que lancen las rutas
 app.use(errorHandler);
 
-app.listen(3000, () => {
-  console.log('DiscoverIt API escuchando en http://localhost:3000');
-});
+module.exports = app;

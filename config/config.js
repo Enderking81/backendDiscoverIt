@@ -1,19 +1,25 @@
 'use strict';
-require('dotenv').config(); // carga las variables del archivo .env en process.env
+require('dotenv').config({ quiet: true });
 
 // las credenciales vienen del .env para no hardcodear datos sensibles en el repositorio
-const conexion = {
-  username: process.env.dbUser,
-  password: process.env.dbPasswd,
-  database: process.env.dbName,
-  host:     process.env.dbHost,
-  port:     process.env.dbPort || 3306,
-  dialect:  'mysql'
+const mysql = {
+  username: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  host:     process.env.DB_HOST,
+  port:     Number(process.env.DB_PORT) || 3306,
+  dialect:  'mysql',
+  logging:  false
 };
 
-// sequelize-cli espera un objeto con entornos (development, test, production)
+// sequelize-cli y models/index.js eligen el entorno según NODE_ENV
 module.exports = {
-  development: conexion,
-  test:        conexion,
-  production:  conexion
+  development: mysql,
+  production:  mysql,
+  // los tests corren contra SQLite en memoria: no necesitan MySQL y arrancan siempre de cero
+  test: {
+    dialect: 'sqlite',
+    storage: ':memory:',
+    logging: false
+  }
 };

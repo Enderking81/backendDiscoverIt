@@ -1,9 +1,15 @@
-var express = require('express');
-var router = express.Router();
+'use strict';
+const express = require('express');
 
-/* GET home page. */
-router.get('/', function(req, res, next) {
-  res.render('index', { title: 'Express' });
-});
+// punto de entrada de la API: todo cuelga de /api (ver app.js)
+const router = express.Router();
+
+router.use('/auth',       require('./auth-routes'));
+router.use('/users',      require('./user-routes'));
+router.use('/categories', require('./category-routes'));
+router.use('/places',     require('./place-routes'));
+router.use('/',           require('./recommendation-routes'));
+router.use('/favorites',  require('./favorite-routes'));
+router.use('/admin',      require('./admin-routes'));
 
 module.exports = router;
