@@ -10,10 +10,20 @@ function required(name) {
   return value;
 }
 
+// en producción el secreto tiene que ser largo: uno corto se puede descubrir por fuerza bruta y permitiría falsificar tokens de admin
+function strongSecret(secret) {
+  if (nodeEnv === 'production' && secret.length < 32) {
+    throw new Error('JWT_SECRET debe tener al menos 32 caracteres en producción');
+  }
+  return secret;
+}
+
 module.exports = {
   nodeEnv,
   port:         Number(process.env.PORT) || 3000,
   corsOrigin:   process.env.CORS_ORIGIN || 'http://localhost:4200',
-  jwtSecret:    required('JWT_SECRET'),
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h'
+  jwtSecret:    strongSecret(required('JWT_SECRET')),
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
+  // intentos de login/registro por IP cada 15 minutos (flojo en desarrollo para no molestar a los tests e2e)
+  authRateLimit: Number(process.env.AUTH_RATE_LIMIT) || (nodeEnv === 'production' ? 20 : 1000)
 };

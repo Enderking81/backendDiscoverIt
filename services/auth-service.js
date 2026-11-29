@@ -10,7 +10,7 @@ function toPublicUser(user) {
 }
 
 function buildSession(user) {
-  const token = jwt.sign({ id: user.id, isAdmin: user.isAdmin }, jwtSecret, { expiresIn: jwtExpiresIn });
+  const token = jwt.sign({ id: user.id, isAdmin: user.isAdmin }, jwtSecret, { expiresIn: jwtExpiresIn, algorithm: 'HS256' });
   return { token, user: toPublicUser(user) };
 }
 

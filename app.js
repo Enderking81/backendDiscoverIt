@@ -13,6 +13,10 @@ const errorHandler = require('./middlewares/error-handler');
 // la app se exporta sin levantar el servidor: bin/www la escucha y los tests la usan directo con supertest
 const app = express();
 
+app.disable('x-powered-by');
+// en Render hay un proxy delante: sin esto todos los clientes parecerían tener la misma IP y el límite de intentos no distinguiría a nadie
+app.set('trust proxy', 1);
+
 app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 if (nodeEnv !== 'test') app.use(morgan('dev'));
