@@ -83,3 +83,29 @@ describe('protección de rutas por token', () => {
     expect((await api.get('/api/admin/stats').set(auth(token))).status).toBe(403);
   });
 });
+
+describe('campos con tipos inesperados (no pueden usarse para sondear usuarios)', () => {
+  it('el registro rechaza un email enviado como lista (400)', async () => {
+    const res = await api.post('/api/auth/register')
+      .send({ nickname: 'sondeo', email: ['a@test.com', 'b@test.com'], password: 'secreta123' });
+    expect(res.status).toBe(400);
+  });
+
+  it('el login rechaza un email enviado como lista (400)', async () => {
+    const res = await api.post('/api/auth/login').send({ email: ['a@test.com'], password: 'secreta123' });
+    expect(res.status).toBe(400);
+  });
+
+  it('el registro rechaza un nickname que no es texto (400)', async () => {
+    const res = await api.post('/api/auth/register')
+      .send({ nickname: { toString: 'x' }, email: 'tipo@test.com', password: 'secreta123' });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe('tokens firmados con otro algoritmo', () => {
+  it('rechaza un token HS512 aunque tenga el secreto correcto', async () => {
+    const forged = jwt.sign({ id: 1, isAdmin: true }, process.env.JWT_SECRET, { algorithm: 'HS512' });
+    expect((await api.get('/api/users/me').set(auth(forged))).status).toBe(401);
+  });
+});

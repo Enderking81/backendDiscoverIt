@@ -11,8 +11,9 @@ module.exports = {
       throw new Error('Definí ADMIN_EMAIL y ADMIN_PASSWORD en el .env para crear el administrador');
     }
 
+    const q = (name) => queryInterface.quoteIdentifier(name);
     const [existing] = await queryInterface.sequelize.query(
-      'SELECT id FROM Users WHERE email = ?', { replacements: [ADMIN_EMAIL] }
+      `SELECT id FROM ${q('Users')} WHERE email = ?`, { replacements: [ADMIN_EMAIL] }
     );
     if (existing.length) return;
 
@@ -26,7 +27,7 @@ module.exports = {
       updatedAt: now
     }]);
     const [[admin]] = await queryInterface.sequelize.query(
-      'SELECT id FROM Users WHERE email = ?', { replacements: [ADMIN_EMAIL] }
+      `SELECT id FROM ${q('Users')} WHERE email = ?`, { replacements: [ADMIN_EMAIL] }
     );
     await queryInterface.bulkInsert('Profiles', [{ userId: admin.id, createdAt: now, updatedAt: now }]);
   },

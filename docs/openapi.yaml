@@ -126,6 +126,14 @@ components:
         - type: object
           properties:
             Profile: { $ref: '#/components/schemas/Profile' }
+            Categories:
+              type: array
+              description: Categorías preferidas del usuario, ordenadas por nombre
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
             Recommendations:
               type: array
               description: Últimas 10 recomendaciones del usuario
@@ -154,6 +162,11 @@ components:
         avatar: { type: string, format: uri }
         location: { type: string, maxLength: 100 }
         birthdate: { type: string, format: date }
+        categoryIds:
+          type: array
+          maxItems: 20
+          description: Reemplaza las categorías preferidas del usuario. Si se omite no cambian; una lista vacía las borra.
+          items: { type: integer, minimum: 1 }
 
     Category:
       type: object

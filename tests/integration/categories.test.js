@@ -41,6 +41,11 @@ describe('CRUD de categorías', () => {
     expect(res.status).toBe(409);
   });
 
+  it('tampoco permite el mismo nombre con otras mayúsculas (409)', async () => {
+    const res = await api.post('/api/categories').set(auth(adminToken)).send({ name: 'museos' });
+    expect(res.status).toBe(409);
+  });
+
   it('edita solo los campos enviados', async () => {
     const res = await api.put(`/api/categories/${categoryId}`).set(auth(adminToken)).send({ description: 'Arte y cultura' });
     expect(res.status).toBe(200);

@@ -16,7 +16,7 @@ module.exports = {
   async up(queryInterface) {
     const now = new Date();
     // solo inserta las que faltan, así el seeder se puede correr más de una vez sin duplicar
-    const [existing] = await queryInterface.sequelize.query('SELECT name FROM Categories');
+    const [existing] = await queryInterface.sequelize.query(`SELECT name FROM ${queryInterface.quoteIdentifier('Categories')}`);
     const existingNames = new Set(existing.map((c) => c.name));
     const missing = CATEGORIES
       .filter((c) => !existingNames.has(c.name))

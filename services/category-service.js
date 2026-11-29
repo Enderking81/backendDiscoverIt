@@ -1,4 +1,5 @@
 'use strict';
+const { fn, col, where } = require('sequelize');
 const { Category, Place_Product } = require('../models');
 const HttpError = require('../utils/http-error');
 const pickDefined = require('../utils/pick-defined');
@@ -14,7 +15,8 @@ async function getById(id) {
 }
 
 async function ensureNameIsFree(name, exceptId) {
-  const existing = await Category.findOne({ where: { name } });
+  // se compara en minúsculas para que 'Bares' y 'bares' cuenten como la misma categoría en cualquier motor
+  const existing = await Category.findOne({ where: where(fn('lower', col('name')), name.toLowerCase()) });
   if (existing && existing.id !== exceptId) throw new HttpError(409, 'Ya existe una categoría con ese nombre');
 }
 

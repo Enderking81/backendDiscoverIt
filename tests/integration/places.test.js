@@ -99,3 +99,24 @@ describe('listado con filtros', () => {
     expect((await api.get('/api/places/9999')).status).toBe(404);
   });
 });
+
+describe('orden y búsqueda del listado', () => {
+  let sinRating;
+  let conRating;
+
+  beforeAll(async () => {
+    sinRating = (await api.post('/api/places').set(auth(adminToken)).send({ name: 'Zeta sin votos', categoryId: bars.id })).body;
+    conRating = (await api.post('/api/places').set(auth(adminToken)).send({ name: 'Alfa con votos', categoryId: bars.id })).body;
+    await api.post(`/api/places/${conRating.id}/recommendations`).set(auth(userToken)).send({ points: 5 });
+  });
+
+  it('los lugares sin recomendaciones quedan después de los que tienen rating', async () => {
+    const ids = (await api.get(`/api/places?categoryId=${bars.id}`)).body.map((p) => p.id);
+    expect(ids.indexOf(conRating.id)).toBeLessThan(ids.indexOf(sinRating.id));
+  });
+
+  it('la búsqueda no distingue mayúsculas de minúsculas', async () => {
+    const res = await api.get('/api/places?search=ZETA SIN');
+    expect(res.body.map((p) => p.id)).toContain(sinRating.id);
+  });
+});

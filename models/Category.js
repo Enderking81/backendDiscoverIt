@@ -5,6 +5,7 @@ module.exports = (sequelize, DataTypes) => {
   class Category extends Model {
     static associate(models) {
       Category.hasMany(models.Place_Product, { foreignKey: 'categoryId' });
+      Category.belongsToMany(models.User, { through: models.UserCategory, foreignKey: 'categoryId', otherKey: 'userId' });
     }
   }
 

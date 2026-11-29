@@ -1,5 +1,5 @@
 'use strict';
-const { User, Profile, Recommendation, UserLike, Place_Product, sequelize } = require('../models');
+const { User, Profile, Category, Recommendation, UserLike, Place_Product, sequelize } = require('../models');
 const HttpError = require('../utils/http-error');
 const pickDefined = require('../utils/pick-defined');
 const { toPublicUser } = require('./auth-service');
@@ -13,12 +13,22 @@ async function findUserOrFail(userId) {
   return user;
 }
 
+// reemplaza el conjunto de categorías preferidas; si alguna no existe, falla y la transacción se revierte
+async function replacePreferredCategories(user, categoryIds, transaction) {
+  const uniqueIds = [...new Set(categoryIds)];
+  const found = await Category.count({ where: { id: uniqueIds }, transaction });
+  if (found !== uniqueIds.length) throw new HttpError(400, 'Alguna categoría indicada no existe');
+  await user.setCategories(uniqueIds, { transaction });
+}
+
 // perfil del usuario logueado con sus últimas recomendaciones y estadísticas
 async function getMe(userId) {
   const user = await User.findByPk(userId, {
     attributes: ['id', 'nickname', 'email', 'isAdmin', 'createdAt'],
     include: [
       { model: Profile, attributes: PROFILE_FIELDS },
+      // categorías preferidas (sin los datos de la tabla intermedia)
+      { model: Category, attributes: ['id', 'name'], through: { attributes: [] } },
       {
         model: Recommendation,
         attributes: ['id', 'points', 'description', 'createdAt'],
@@ -27,7 +37,8 @@ async function getMe(userId) {
         limit: 10,
         separate: true // query aparte para que order y limit apliquen solo a las recomendaciones
       }
-    ]
+    ],
+    order: [[Category, 'name', 'ASC']]
   });
   if (!user) throw new HttpError(404, 'Usuario no encontrado');
 
@@ -49,6 +60,9 @@ async function updateMe(userId, data) {
     const profileData = pickDefined(data, PROFILE_FIELDS);
     const [profile] = await Profile.findOrCreate({ where: { userId }, transaction });
     await profile.update(profileData, { transaction });
+
+    // si llegan categorías preferidas, reemplazan a las anteriores; si no, se dejan como estaban
+    if (data.categoryIds !== undefined) await replacePreferredCategories(user, data.categoryIds, transaction);
   });
 
   return { user: toPublicUser(user) };
