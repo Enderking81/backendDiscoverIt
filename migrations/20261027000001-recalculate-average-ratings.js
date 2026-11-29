@@ -4,10 +4,13 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
+    // los nombres de tabla y columna van entre comillas para que funcione igual en MySQL y en Postgres
+    const q = (name) => queryInterface.quoteIdentifier(name);
     await queryInterface.sequelize.query(`
-      UPDATE Place_Products
+      UPDATE ${q('Place_Products')}
       SET average_rating = (
-        SELECT ROUND(AVG(r.points), 1) FROM Recommendations r WHERE r.idPlaceProduct = Place_Products.id
+        SELECT ROUND(AVG(r.points), 1) FROM ${q('Recommendations')} r
+        WHERE r.${q('idPlaceProduct')} = ${q('Place_Products')}.id
       )
     `);
   },

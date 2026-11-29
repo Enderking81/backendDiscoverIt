@@ -1,6 +1,6 @@
 'use strict';
 const { Op } = require('sequelize');
-const { Place_Product, Category, Recommendation, User } = require('../models');
+const { Place_Product, Category, Recommendation, User, sequelize } = require('../models');
 const HttpError = require('../utils/http-error');
 const pickDefined = require('../utils/pick-defined');
 
@@ -12,21 +12,31 @@ async function ensureCategoryExists(categoryId) {
   if (!category) throw new HttpError(400, 'La categoría indicada no existe');
 }
 
+// en Postgres LIKE distingue mayúsculas y ordenar de forma descendente deja primero a los nulos: se corrige para que se comporte como MySQL
+function queryOptionsFor(dialect) {
+  const isPostgres = dialect === 'postgres';
+  return {
+    likeOperator: isPostgres ? Op.iLike : Op.like,
+    bestRatedFirst: isPostgres ? 'DESC NULLS LAST' : 'DESC'
+  };
+}
+const { likeOperator, bestRatedFirst } = queryOptionsFor(sequelize.getDialect());
+
 // listado con filtros opcionales: categoría y texto (busca en nombre y dirección)
 function list({ categoryId, search } = {}) {
   const where = {};
   if (categoryId) where.categoryId = categoryId;
   if (search) {
     where[Op.or] = [
-      { name: { [Op.like]: `%${search}%` } },
-      { location: { [Op.like]: `%${search}%` } }
+      { name: { [likeOperator]: `%${search}%` } },
+      { location: { [likeOperator]: `%${search}%` } }
     ];
   }
 
   return Place_Product.findAll({
     where,
     include: [{ model: Category, attributes: ['id', 'name'] }],
-    order: [['average_rating', 'DESC'], ['name', 'ASC']]
+    order: [['average_rating', bestRatedFirst], ['name', 'ASC']]
   });
 }
 
@@ -69,4 +79,4 @@ async function remove(id) {
   await place.destroy();
 }
 
-module.exports = { list, getById, create, update, remove };
+module.exports = { list, getById, create, update, remove, queryOptionsFor };

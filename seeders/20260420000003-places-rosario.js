@@ -7,9 +7,18 @@ const PLACE_NAMES = [
   'Hotel Pullman Rosario', 'Café de la Ópera', 'Teatro El Círculo', 'Complejo Astronómico Municipal'
 ];
 
+// los lugares de abajo traen el número de la categoría según el orden del seeder de categorías: se traduce a su nombre para buscar el id real
+const CATEGORY_BY_NUMBER = {
+  1: 'Restaurantes', 2: 'Museos', 3: 'Bares', 4: 'Parques',
+  5: 'Hoteles', 6: 'Cafeterías', 7: 'Tiendas', 8: 'Entretenimiento'
+};
+
 module.exports = {
   async up(queryInterface) {
     const now = new Date();
+    const q = (name) => queryInterface.quoteIdentifier(name);
+    const [categories] = await queryInterface.sequelize.query(`SELECT id, name FROM ${q('Categories')}`);
+    const idByName = Object.fromEntries(categories.map((c) => [c.name, c.id]));
 
     const places = [
       {
@@ -135,9 +144,11 @@ module.exports = {
     ];
 
     // solo inserta los lugares que todavía no existen, así se puede correr más de una vez
-    const [existing] = await queryInterface.sequelize.query('SELECT name FROM Place_Products');
+    const [existing] = await queryInterface.sequelize.query(`SELECT name FROM ${queryInterface.quoteIdentifier('Place_Products')}`);
     const existingNames = new Set(existing.map((p) => p.name));
-    const missing = places.filter((p) => !existingNames.has(p.name));
+    const missing = places
+      .filter((p) => !existingNames.has(p.name))
+      .map((p) => ({ ...p, categoryId: idByName[CATEGORY_BY_NUMBER[p.categoryId]] }));
     if (missing.length) await queryInterface.bulkInsert('Place_Products', missing);
   },
 
