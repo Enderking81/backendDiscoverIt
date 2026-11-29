@@ -11,6 +11,8 @@ module.exports = (sequelize, DataTypes) => {
       User.hasMany(models.Recommendation, { foreignKey: 'idUser', onDelete: 'CASCADE' });
       // favoritos: relación muchos a muchos con Place_Product a través de UserLikes
       User.belongsToMany(models.Place_Product, { through: models.UserLike, foreignKey: 'userId', otherKey: 'placeProductId' });
+      // categorías preferidas: relación muchos a muchos con Category a través de UserCategories
+      User.belongsToMany(models.Category, { through: models.UserCategory, foreignKey: 'userId', otherKey: 'categoryId' });
     }
 
     // compara la contraseña en texto plano con el hash guardado
