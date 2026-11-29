@@ -2,7 +2,7 @@
 
 API REST de DiscoverIt, una plataforma para descubrir y recomendar lugares de Rosario.
 
-**Stack:** Node.js 20 · Express 4 · Sequelize 6 (MySQL) · JWT · express-validator · Jest + Supertest
+**Stack:** Node.js 20 · Express 4 · Sequelize 6 (MySQL o Postgres) · JWT · express-validator · Jest + Supertest
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ La documentación interactiva de la API (OpenAPI/Swagger) queda en **http://loca
 ## Tests
 
 ```bash
-npm test                # 98 tests (unitarios + integración)
+npm test                # 125 tests (unitarios + integración)
 npm run test:coverage   # igual, con reporte de cobertura en coverage/index.html
 ```
 
@@ -46,6 +46,9 @@ Corren contra SQLite en memoria: no necesitan MySQL ni tocan tu base. Cobertura 
 | `integration/categories` | CRUD completo, nombres únicos, permisos por rol, no borrar categorías en uso |
 | `integration/places` | CRUD, validaciones, filtros por categoría y texto |
 | `integration/recommendations` | Puntaje de 1 a 5, una por usuario, autoría, moderación del admin, recálculo del rating |
+| `integration/preferred-categories` | Categorías preferidas del usuario: guardar, reemplazar, vaciar, validaciones y borrado en cascada |
+| `unit/auth-rate-limit` | Límite de intentos en login y registro |
+| `unit/env-config` | El secreto del JWT debe ser largo en producción |
 | `integration/users-and-favorites` | Perfil, baja con borrado en cascada, favoritos por usuario, estadísticas |
 | `integration/api-errors` | 404 en JSON, JSON mal formado, inyección SQL, CORS, documentación publicada |
 | `integration/recommend-place-flow` | Caso de uso completo: el admin publica un lugar y un usuario lo recomienda |
@@ -57,7 +60,9 @@ Corren contra SQLite en memoria: no necesitan MySQL ni tocan tu base. Cobertura 
 | `PORT` | Puerto de la API (por defecto 3000) |
 | `CORS_ORIGIN` | URL del frontend autorizada (por defecto `http://localhost:4200`) |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Conexión a MySQL |
-| `JWT_SECRET` | Clave para firmar los tokens (obligatoria) |
+| `DATABASE_URL` | Conexión a Postgres con SSL (por ejemplo Neon). Si está definida, reemplaza a las variables `DB_*` |
+| `AUTH_RATE_LIMIT` | Intentos de login y registro por IP cada 15 minutos (20 en producción, 1000 en desarrollo) |
+| `JWT_SECRET` | Clave para firmar los tokens (obligatoria; en producción, mínimo 32 caracteres) |
 | `JWT_EXPIRES_IN` | Duración del token (por defecto `24h`) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Credenciales del administrador que crea el seeder |
 
@@ -84,7 +89,7 @@ Los errores se responden siempre con el mismo formato: `{ "error": "mensaje" }`.
 |---|---|---|
 | POST | `/api/auth/register` | Público |
 | POST | `/api/auth/login` | Público |
-| GET / PUT / DELETE | `/api/users/me` | Usuario |
+| GET / PUT / DELETE | `/api/users/me` (incluye las categorías preferidas, con `categoryIds` al editar) | Usuario |
 | GET | `/api/categories`, `/api/categories/:id` | Público |
 | POST / PUT / DELETE | `/api/categories[/:id]` | Admin |
 | GET | `/api/places?categoryId=&search=`, `/api/places/:id` | Público |
