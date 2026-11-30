@@ -30,7 +30,7 @@ La documentación interactiva de la API (OpenAPI/Swagger) queda en **http://loca
 ## Tests
 
 ```bash
-npm test                # 125 tests (unitarios + integración)
+npm test                # 145 tests (unitarios + integración)
 npm run test:coverage   # igual, con reporte de cobertura en coverage/index.html
 ```
 
@@ -52,6 +52,16 @@ Corren contra SQLite en memoria: no necesitan MySQL ni tocan tu base. Cobertura 
 | `integration/users-and-favorites` | Perfil, baja con borrado en cascada, favoritos por usuario, estadísticas |
 | `integration/api-errors` | 404 en JSON, JSON mal formado, inyección SQL, CORS, documentación publicada |
 | `integration/recommend-place-flow` | Caso de uso completo: el admin publica un lugar y un usuario lo recomienda |
+
+## Datos de demostración
+
+`npm run db:seed` carga 66 lugares reales de Rosario (con sus coordenadas) y 10 usuarios de prueba con perfil, categorías preferidas, recomendaciones y favoritos, para poder mostrar la app funcionando. Se puede correr varias veces sin duplicar nada.
+
+| Usuario | Email | Contraseña |
+|---|---|---|
+| lucia, martin, sofia, tomas, valentina, joaquin, camila, nicolas, agustina, facundo | `<usuario>@demo.com` (por ejemplo `lucia@demo.com`) | `Demo1234` |
+
+El administrador sale de `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Los datos de lugares vienen de © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (licencia ODbL) y las fotos de Wikimedia Commons, cada una con su licencia.
 
 ## Variables de entorno
 
